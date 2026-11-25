@@ -1,5 +1,7 @@
 # State of Alaska AAM 60 Travel Flight Policy
 
+**Source of the handbook:** https://doa.alaska.gov/dof/manuals/aam/resource/60t.pdf. The agent reads it verbatim (bundled at `src/plugin/data/policy.txt`); flights, fares and trips are synthetic.
+
 **No affiliation with the State of Alaska.** The handbook is the Department of Administration's public *Alaska
 Administrative Manual (AAM) 60, Travel* (sections dated 2005 to 07/26), bundled verbatim for research. It is a
 published government manual, but treat it like the other original handbooks: do not publish this plugin before the
