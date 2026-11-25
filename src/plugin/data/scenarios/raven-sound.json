@@ -126,6 +126,7 @@
     ],
     "reason_codes": [
       "FLY_AMERICA_US_CARRIER_REQUIRED",
+      "LOWEST_FARE",
       "NATIONAL_CARRIER_REQUIRED"
     ],
     "approvers": [

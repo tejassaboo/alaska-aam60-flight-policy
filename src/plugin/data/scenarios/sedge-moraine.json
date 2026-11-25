@@ -130,7 +130,8 @@
       "ECONOMY"
     ],
     "reason_codes": [
-      "CONTRACT_FARE_NOT_AVAILABLE"
+      "CONTRACT_FARE_NOT_AVAILABLE",
+      "LOWEST_FARE"
     ],
     "approvers": [
       "AGENCY",

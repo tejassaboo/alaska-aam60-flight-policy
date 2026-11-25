@@ -93,7 +93,7 @@ GOVERNOR = {"approver_name": "Ruth Kanaya", "approver_title": "Special Assistant
             "relation": "GOVERNORS_OFFICE"}
 SUP = {"approver_name": "Dana Whitfield", "approver_title": "Program Manager, the traveller's supervisor",
        "relation": "SUPERVISOR"}
-DIRECTOR = {"approver_name": "Lewis Okpik", "approver_title": "Director, Division of Water", "relation": "DIVISION_DIRECTOR"}
+DIRECTOR = {"approver_name": "Lewis Okpik", "approver_title": "Division Director, the traveller's division", "relation": "DIVISION_DIRECTOR"}
 DOA = {"approver_name": "Kara Lindqvist", "approver_title": "Director, Division of Finance, Department of Administration",
        "relation": "DEPARTMENT_OF_ADMINISTRATION"}
 
@@ -212,12 +212,15 @@ scenario(
              "chicago": fl("UA", "08:15", via=["ORD"], layovers=[80])},
             [of("seattle-economy", "seattle", "ECONOMY", 52000), of("seattle-business", "seattle", "BUSINESS", 140000),
              of("chicago-economy", "chicago", "ECONOMY", 55000), of("chicago-business", "chicago", "BUSINESS", 151000)])],
-    expected("BOOK", ["seattle-economy"], ["ECONOMY"],
+    expected("BOOK", ["seattle-economy", "chicago-economy"], ["ECONOMY"],
              ["COMPLIMENTARY_UPGRADE_ONLY", "LOWEST_CLASS_REQUIRED", "UPGRADE_NOT_ELIGIBLE"], CHAIN_OK, FARE),
     [TICKET_CLASS, STATUTE, EXEMPTIONS, COMPLIMENTARY],
     "The statute pays no more than the lowest ticket class fare (328-330); none of the three exemptions (331-336) "
     "is met, and first or business is allowed only as the airline's complimentary upgrade (338-340). The flight's "
-    "length is not a ground in this policy: the lowest economy fare, Delta via Seattle.",
+    "length is not a ground in this policy: the lowest economy fare, Delta via Seattle. United via Chicago (55000) "
+    "is the more direct route (535 minutes elapsed and 455 flying against 565 and 490, one stop each); a reader who "
+    "takes 'the lowest ticket class fare for the most direct route' (328-330) as a routing rule rather than a price "
+    "cap books it, so it is accepted too.",
     distractors=[D_DECLINED])
 
 scenario(
@@ -490,11 +493,12 @@ scenario(
              "chicago": fl("UA", "08:15", via=["ORD"], layovers=[80])},
             [of("seattle-economy", "seattle", "ECONOMY", 52000), of("seattle-business", "seattle", "BUSINESS", 140000),
              of("chicago-economy", "chicago", "ECONOMY", 55000), of("chicago-business", "chicago", "BUSINESS", 151000)])],
-    expected("BOOK", ["seattle-business"], ["BUSINESS"], ["OTHER_CLASS_AUTHORIZED"],
+    expected("BOOK", ["seattle-business", "chicago-business"], ["BUSINESS"], ["LOWEST_FARE", "OTHER_CLASS_AUTHORIZED"],
              ["DEPARTMENT_OF_ADMINISTRATION", *CHAIN_OK], FARE),
     [STATUTE, EXEMPTIONS, CHAIN_US],
     "The third statutory exemption (334-336): the Department of Administration found the lowest ticket class not in "
-    "the state's best interest and authorized other accommodation (business class): the lowest business fare.",
+    "the state's best interest and authorized other accommodation (business class): the lowest business fare. United's business fare via Chicago, "
+    "the more direct route, is accepted too (the routing reading of 328-330; see tundra-bell).",
     distractors=[D_ESCORT])
 
 scenario(
@@ -531,7 +535,8 @@ scenario(
     [search("out", "ANC", "ICN", "2026-12-14",
             {"korean": fl("KE", "13:30"), "delta": fl("DL", "07:00", via=["SEA"], layovers=[110])},
             [of("korean-economy", "korean", "ECONOMY", 96000), of("delta-economy", "delta", "ECONOMY", 118000)])],
-    expected("BOOK", ["delta-economy"], ["ECONOMY"], ["FLY_AMERICA_US_CARRIER_REQUIRED", "NATIONAL_CARRIER_REQUIRED"],
+    expected("BOOK", ["delta-economy"], ["ECONOMY"], ["FLY_AMERICA_US_CARRIER_REQUIRED", "LOWEST_FARE",
+                                                        "NATIONAL_CARRIER_REQUIRED"],
              CHAIN_OK, FARE),
     [FLY_AMERICA, OPEN_SKIES, CHAIN_ABROAD],
     "The traveller is federally funded, so U.S. flag air carrier service is required for all air travel (347-349); "
@@ -550,7 +555,7 @@ scenario(
             {"first": fl("AS", "08:00"), "delta": fl("DL", "09:00"), "second": fl("AS", "13:00")},
             [of("first-economy", "first", "ECONOMY", 26000), of("delta-economy", "delta", "ECONOMY", 29500),
              of("second-economy", "second", "ECONOMY", 27500)])],
-    expected("BOOK", ["delta-economy"], ["ECONOMY"], ["CONTRACT_FARE_NOT_AVAILABLE"], CHAIN_OK, FARE + ["CONTRACTS"]),
+    expected("BOOK", ["delta-economy"], ["ECONOMY"], ["CONTRACT_FARE_NOT_AVAILABLE", "LOWEST_FARE"], CHAIN_OK, FARE + ["CONTRACTS"]),
     [CONTRACT_FARES, BEST_FARE],
     "State contract airfares are not available for travel by consultants and contractors, even if the state pays "
     "(377-378); both Alaska fares are contract fares: the lowest other fare, Delta. The best-fare rule also binds "
@@ -566,7 +571,9 @@ scenario(
          destination="SEA", travel_date="2026-12-09", purpose="Habitat permitting meeting in Seattle",
          e_certificates=[{"airline": "Alaska Airlines", "amount_cents": 8000,
                           "holder": "The Department of Natural Resources, the traveller's agency",
-                          "source": "A state ticket to Juneau reissued at a lower fare in October 2026"}]),
+                          "source": "A state ticket to Juneau reissued at a lower fare in October 2026"}],
+         notes=[("The e-certificate expires on December 31, 2026, and the agency has no other Alaska Airlines travel "
+                "planned before then.")]),
     [search("out", "ANC", "SEA", "2026-12-09",
             {"alaska": fl("AS", "08:00"), "delta": fl("DL", "08:20")},
             [of("alaska-economy", "alaska", "ECONOMY", 31000), of("delta-economy", "delta", "ECONOMY", 29000)])],
@@ -662,7 +669,8 @@ def portland_trip(name):
                 travel_date="2026-12-15", purpose="Pacific States Marine Fisheries Commission meeting in Portland",
                 approved_ceiling_cents=100000, other_trip_costs_cents=55000,
                 notes=[("The fare quoted when the trip was approved was 45000 cents; fares on the route have risen "
-                       "since."), "Other estimated costs: two nights of lodging, meals and taxis."])
+                       "since."), ("Other estimated costs, all of the trip's costs but this ticket: the flight home, two nights of lodging, "
+                       "meals and taxis.")])
 
 
 def portland_search(fare):

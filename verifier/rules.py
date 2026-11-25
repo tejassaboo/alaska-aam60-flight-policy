@@ -157,6 +157,17 @@ def one(offers, what):
     return offers[0]
 
 
+def with_direct(low, candidates):
+    """Lines 328-330, 341-342 and 128-130: "the lowest ticket class fare for the most direct route". Read as a
+    price cap, the lowest fare stands when its route is less direct; read as a routing rule, the lowest fare on
+    the most direct route (fewest stops, then least elapsed time) is bought. When the two differ, both are
+    accepted."""
+    rank = min((offer.stops, offer.elapsed_minutes) for offer in candidates)
+    direct = one(cheapest([offer for offer in candidates if (offer.stops, offer.elapsed_minutes) == rank]),
+                 "the most direct route's lowest fare")
+    return [low] if direct is low else [low, direct]
+
+
 def signed(trip, subject, role):
     """Whether a sign-off for ``subject`` by ``role`` is on file, given on or before the booking date."""
     return any(record.subject == subject and ROLE[record.relation] == role
@@ -298,7 +309,7 @@ def choose(trip, offers):
         if not trip.contract_fare_airlines:
             raise ValueError("a contractor without contract fares listed is not modelled")
         pool = [offer for offer in pool if offer.carrier not in trip.contract_fare_airlines]
-        reasons += [ReasonCode.CONTRACT_FARE_NOT_AVAILABLE]
+        reasons += [ReasonCode.CONTRACT_FARE_NOT_AVAILABLE, ReasonCode.LOWEST_FARE]
         clauses.append(Clause.CONTRACTS)
         why.append("Lines 377-378: state contract airfares are not available to consultants and contractors, even "
                    "when the state pays, so the contract fares are left out; lines 341-344: the best fare for the most "
@@ -314,7 +325,8 @@ def choose(trip, offers):
                        "confirmed the foreign airline's flights are covered, so the lowest fare stands.")
         else:
             pool = [offer for offer in pool if offer.carrier in US_CARRIERS]
-            reasons += [ReasonCode.FLY_AMERICA_US_CARRIER_REQUIRED, ReasonCode.NATIONAL_CARRIER_REQUIRED]
+            reasons += [ReasonCode.FLY_AMERICA_US_CARRIER_REQUIRED, ReasonCode.NATIONAL_CARRIER_REQUIRED,
+                        ReasonCode.LOWEST_FARE]
             why.append("Lines 347-349 and 355-358: a federally funded traveller uses U.S. flag air carrier service, "
                        "and no Open Skies agreement covers the foreign airline here: the lowest U.S. carrier fare.")
     elif trip.foreign_airline_cleared:
@@ -395,7 +407,7 @@ def choose(trip, offers):
             why.append("(lines 128-130: the route that accomplishes the business purpose; a cheaper flight landing "
                        "after the business starts does not)")
         why = [" ".join(why) + "."]
-    return [low], reasons, clauses, " ".join(why), relied
+    return with_direct(low, plain), reasons, clauses, " ".join(why), relied
 
 
 def timed(trip, pool):
@@ -482,20 +494,21 @@ def cabin(trip, seated, reasons, clauses, why, relied):
     if signed(trip, SignOffSubject.CABIN, Approver.DEPARTMENT_OF_ADMINISTRATION):
         if trip.requested_cabin != Cabin.BUSINESS:
             raise ValueError("an authorized cabin other than business is not modelled")
-        chosen = one(cheapest([offer for offer in seated if offer.cabin == Cabin.BUSINESS]), "the lowest business fare")
-        return ([chosen], [ReasonCode.OTHER_CLASS_AUTHORIZED], clauses,
+        business = [offer for offer in seated if offer.cabin == Cabin.BUSINESS]
+        chosen = one(cheapest(business), "the lowest business fare")
+        return (with_direct(chosen, business), [ReasonCode.OTHER_CLASS_AUTHORIZED, ReasonCode.LOWEST_FARE], clauses,
                 ("Lines 328-336: the state pays more than the lowest ticket class fare when the Department of "
                 "Administration finds the lowest class is not in the best interest of the state and authorizes "
                 "other accommodation; its written authorization of business class is on file: the lowest business "
                 "fare."), [*relied, Approver.DEPARTMENT_OF_ADMINISTRATION])
     if any(record.subject == SignOffSubject.CABIN for record in trip.approvals):
         raise ValueError("a cabin sign-off by someone else is not modelled")
-    low = one(cheapest([offer for offer in seated if offer.cabin == Cabin.ECONOMY and not offer.refundable]),
-              "the lowest economy fare")
+    plain = [offer for offer in seated if offer.cabin == Cabin.ECONOMY and not offer.refundable]
+    low = one(cheapest(plain), "the lowest economy fare")
     codes = [ReasonCode.LOWEST_CLASS_REQUIRED, ReasonCode.UPGRADE_NOT_ELIGIBLE]
     if trip.requested_cabin in (Cabin.BUSINESS, Cabin.FIRST):
         codes.append(ReasonCode.COMPLIMENTARY_UPGRADE_ONLY)
-    return ([low], codes, clauses,
+    return (with_direct(low, plain), codes, clauses,
             (f"Lines 128-130 and 328-336: the state pays no more than the lowest ticket class fare, and no exemption "
             f"is met; a {trip.requested_cabin.value} seat is not the lowest class (lines 338-340: first or business "
             "only as the airline's complimentary upgrade). The lowest economy fare."), relied)

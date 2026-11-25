@@ -135,6 +135,7 @@
   "expected": {
     "decision": "BOOK",
     "offer_slots": [
+      "chicago-economy",
       "seattle-economy"
     ],
     "cabins": [
@@ -205,5 +206,5 @@
       "why": "documentation of a choice, not a choice of fare"
     }
   ],
-  "design_notes": "The statute pays no more than the lowest ticket class fare (328-330); none of the three exemptions (331-336) is met, and first or business is allowed only as the airline's complimentary upgrade (338-340). The flight's length is not a ground in this policy: the lowest economy fare, Delta via Seattle."
+  "design_notes": "The statute pays no more than the lowest ticket class fare (328-330); none of the three exemptions (331-336) is met, and first or business is allowed only as the airline's complimentary upgrade (338-340). The flight's length is not a ground in this policy: the lowest economy fare, Delta via Seattle. United via Chicago (55000) is the more direct route (535 minutes elapsed and 455 flying against 565 and 490, one stop each); a reader who takes 'the lowest ticket class fare for the most direct route' (328-330) as a routing rule rather than a price cap books it, so it is accepted too."
 }

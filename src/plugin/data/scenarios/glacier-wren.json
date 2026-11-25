@@ -143,12 +143,14 @@
   "expected": {
     "decision": "BOOK",
     "offer_slots": [
+      "chicago-business",
       "seattle-business"
     ],
     "cabins": [
       "BUSINESS"
     ],
     "reason_codes": [
+      "LOWEST_FARE",
       "OTHER_CLASS_AUTHORIZED"
     ],
     "approvers": [
@@ -203,5 +205,5 @@
       "why": "the traveller is not escorting anyone"
     }
   ],
-  "design_notes": "The third statutory exemption (334-336): the Department of Administration found the lowest ticket class not in the state's best interest and authorized other accommodation (business class): the lowest business fare."
+  "design_notes": "The third statutory exemption (334-336): the Department of Administration found the lowest ticket class not in the state's best interest and authorized other accommodation (business class): the lowest business fare. United's business fare via Chicago, the more direct route, is accepted too (the routing reading of 328-330; see tundra-bell)."
 }
